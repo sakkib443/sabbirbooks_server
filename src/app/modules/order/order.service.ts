@@ -13,7 +13,7 @@ import {
   TDeliveryRule,
 } from './order.interface';
 import { Book } from '../book/book.model';
-import { priceBookUnit, hasOffers } from '../book/book.pricing';
+import { priceBookUnit, hasOffers, freeDeliveryApplies } from '../book/book.pricing';
 import { BookCoupon } from '../bookCoupon/bookCoupon.model';
 import { evaluateBookCoupon } from '../bookCoupon/bookCoupon.controller';
 import { pickQuantityTier, usableTiers } from './quantityDiscount';
@@ -330,6 +330,11 @@ const createOrder = async (
   // 'cod'. Decided up front so it can price each line below.
   const payingOnline = payload.paymentMethod !== 'cod';
 
+  // The book's own free-delivery offer. The parcel ships free only when EVERY
+  // printed book in it carries the offer (for this way of paying): one free
+  // book must not carry a paid one along with it.
+  let printedAllShipFree = true;
+
   for (const line of payload.items) {
     const qty = line.quantity && line.quantity > 0 ? line.quantity : 1;
     const book = await resolveBook(line.bookSlugOrId);
@@ -345,6 +350,7 @@ const createOrder = async (
     if (book.format === 'printed') {
       hasPrinted = true;
       printedCopies += qty;
+      if (!freeDeliveryApplies(book, { online: payingOnline })) printedAllShipFree = false;
       // A pre-order is sold before the print run exists, so there is no stock to
       // check — gating on it would reject every single pre-order, which is the
       // entire point of the feature. Ordinary titles keep the check.
@@ -564,7 +570,9 @@ const createOrder = async (
   // "Delivery ৳120" while having quietly taken ৳120 off elsewhere is the one
   // that generates the phone call. It waives what was actually quoted, so a
   // code used where delivery is already free is worth nothing, never negative.
-  const deliveryWaived = couponFreeDelivery ? quotedDelivery : 0;
+  // The book's free-delivery offer waives it the same way (4 Dec 2026).
+  const bookFreeDelivery = hasPrinted && printedAllShipFree;
+  const deliveryWaived = couponFreeDelivery || bookFreeDelivery ? quotedDelivery : 0;
   const deliveryCharge = quotedDelivery - deliveryWaived;
   const total = subtotal - discount + deliveryCharge;
 

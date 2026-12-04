@@ -1,5 +1,5 @@
 import { Schema, model } from 'mongoose';
-import { IBook, IBookFeature, IBookOffer, IBookOffers } from './book.interface';
+import { IBook, IBookFeature, IBookFreeDelivery, IBookOffer, IBookOffers } from './book.interface';
 
 // Landing-page selling points. Declared as its own schema with `_id: false` —
 // the same convention the order module's embedded docs use — because these are
@@ -29,13 +29,25 @@ const bookOfferSchema = new Schema<IBookOffer>(
   { _id: false }
 );
 
+// Free delivery: waives the order's delivery charge (see order.service).
+const bookFreeDeliverySchema = new Schema<IBookFreeDelivery>(
+  {
+    enabled: { type: Boolean, default: false },
+    label: { type: String, default: '' },
+    onlineOnly: { type: Boolean, default: false },
+  },
+  { _id: false }
+);
+
 // The three offers, each embedded and optional so a book with none is priced at
-// list. See book.pricing.ts for how they combine.
+// list. See book.pricing.ts for how they combine. freeDelivery is the fourth,
+// and touches the delivery charge, never the price.
 const bookOffersSchema = new Schema<IBookOffers>(
   {
     normal: { type: bookOfferSchema, default: undefined },
     preorder: { type: bookOfferSchema, default: undefined },
     online: { type: bookOfferSchema, default: undefined },
+    freeDelivery: { type: bookFreeDeliverySchema, default: undefined },
   },
   { _id: false }
 );

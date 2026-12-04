@@ -25,10 +25,20 @@ export interface IBookOffer {
 // discount; `preorder` is the headline while the book is sold before printing;
 // `online` is an EXTRA reduction applied only when the buyer pays online instead
 // of cash on delivery. All optional, so a book with none prices at list.
+// Free delivery (4 Dec 2026): not a price cut — it waives the delivery charge
+// on an order of this book, the way a free-delivery coupon does. `onlineOnly`
+// keeps it for buyers who pay online, so it can nudge them off cash on delivery.
+export interface IBookFreeDelivery {
+  enabled?: boolean;
+  label?: string;
+  onlineOnly?: boolean;
+}
+
 export interface IBookOffers {
   normal?: IBookOffer;
   preorder?: IBookOffer;
   online?: IBookOffer;
+  freeDelivery?: IBookFreeDelivery;
 }
 
 // Book Interface: catalog book (printed or digital) এর ডাটার ধরন নির্ধারণ করে

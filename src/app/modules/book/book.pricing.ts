@@ -50,8 +50,30 @@ export interface BookLike {
     normal?: BookOfferInput | null;
     preorder?: BookOfferInput | null;
     online?: BookOfferInput | null;
+    freeDelivery?: { enabled?: boolean; label?: string; onlineOnly?: boolean } | null;
   } | null;
 }
+
+/**
+ * The book's free-delivery offer (4 Dec 2026). It never touches the price: an
+ * order it applies to has its delivery charge waived, exactly as a
+ * free-delivery coupon waives it (order.service → deliveryWaived). The client
+ * twin is freeDeliveryFor() in sabbirbooks/src/lib/bookOffers.ts.
+ */
+export const resolveFreeDelivery = (book?: BookLike | null) => {
+  const f = book?.offers?.freeDelivery;
+  return {
+    enabled: !!f?.enabled,
+    label: label(f?.label, 'ফ্রি ডেলিভারি'),
+    onlineOnly: !!f?.onlineOnly,
+  };
+};
+
+/** Does this book ship free to a buyer paying this way? */
+export const freeDeliveryApplies = (book: BookLike | null | undefined, opts: { online: boolean }): boolean => {
+  const f = resolveFreeDelivery(book);
+  return f.enabled && (!f.onlineOnly || opts.online);
+};
 
 // The names shown when the admin enabled an offer but left its label blank.
 export const OFFER_DEFAULT_LABELS = {

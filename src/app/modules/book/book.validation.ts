@@ -48,6 +48,13 @@ const bookBodySchema = z.object({
       normal: bookOfferSchema.optional(),
       preorder: bookOfferSchema.optional(),
       online: bookOfferSchema.optional(),
+      freeDelivery: z
+        .object({
+          enabled: z.boolean().optional(),
+          label: z.string().optional(),
+          onlineOnly: z.boolean().optional(),
+        })
+        .optional(),
     })
     .optional(),
 
